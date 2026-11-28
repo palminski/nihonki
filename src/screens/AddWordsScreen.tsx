@@ -1,4 +1,4 @@
-import { View, Pressable, Alert, ScrollView, ActivityIndicator, Modal, StyleSheet, TextInput } from "react-native";
+import { View, Pressable, Alert, ScrollView, ActivityIndicator, Modal, Platform, StyleSheet, TextInput } from "react-native";
 import AppText from "~/components/AppText";
 import AppTextInput from "~/components/AppTextInput";
 import ScreenWrapper from "~/components/ScreenWrapper";
@@ -17,7 +17,11 @@ import { AppContext } from "App";
 import UmeboshiChan from "../assets/UmeboshiChan.svg";
 import { colors, withOpacity } from "~/utils/colors";
 
-const SETUP_REQUIRED_MESSAGE = "To start making cards please go to settings and either purchase a subscription or provide an OpenAI API key.";
+// iOS doesn't allow bring-your-own-key (see settingsManager/SettingsScreen), so only
+// point it at a subscription; Android still offers both.
+const SETUP_REQUIRED_MESSAGE = Platform.OS === 'ios'
+    ? "To start making cards please go to settings and purchase a subscription."
+    : "To start making cards please go to settings and either purchase a subscription or provide an OpenAI API key.";
 
 export default function AddWordsScreen({ navigation }: { navigation: NavigationProp<any> }) {
     const route = useRoute();

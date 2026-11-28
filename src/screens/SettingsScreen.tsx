@@ -61,7 +61,12 @@ export default function SettingsScreen() {
     const handleFormSubmit = async () => {
         if (loading) return;
         setLoading(true);
-        await updateAPIKeySetting(settingForm.apiKey);
+        // Apple doesn't allow bring-your-own-key (unmetered access bypassing their IAP
+        // commission) — guarded here too so no code path can write a key on iOS, not just
+        // the UI that's hidden below.
+        if (Platform.OS !== 'ios') {
+            await updateAPIKeySetting(settingForm.apiKey);
+        }
         setLoading(false);
         Alert.alert("Setting Saved!")
     }
@@ -100,27 +105,33 @@ export default function SettingsScreen() {
                     showsVerticalScrollIndicator={false}
                 >
 
-                    <View style={{ marginBottom: 12 }}>
+                    {
+                        // Apple doesn't allow bring-your-own-key at all — not shown, and
+                        // handleFormSubmit above won't save one even if this were somehow
+                        // bypassed.
+                        Platform.OS !== 'ios' &&
+                        <View style={{ marginBottom: 12 }}>
 
-                        <View style={styles.row}>
-                            <AppText style={styles.label}>
-                                OpenAi API Key
-                            </AppText>
-                            <Pressable onPress={() => Alert.alert("OpenAi API Key", "If you have your own API key for open AI you can use it instead of a subscription. Your key is never sent to our servers. It is stored on your device and used to communicate with OpenAi directly.")} style={{ alignItems: 'center' }}>
-                                <Ionicons name="help-circle-outline" size={18} color={"#fff"} />
-                            </Pressable>
+                            <View style={styles.row}>
+                                <AppText style={styles.label}>
+                                    OpenAi API Key
+                                </AppText>
+                                <Pressable onPress={() => Alert.alert("OpenAi API Key", "If you have your own API key for open AI you can use it instead of a subscription. Your key is never sent to our servers. It is stored on your device and used to communicate with OpenAi directly.")} style={{ alignItems: 'center' }}>
+                                    <Ionicons name="help-circle-outline" size={18} color={"#fff"} />
+                                </Pressable>
+                            </View>
+
+
+                            <AppTextInput
+                                secureTextEntry={true}
+                                style={styles.textInput}
+                                placeholderTextColor={withOpacity(colors.purple300, 0.5)}
+                                value={settingForm.apiKey}
+                                onChangeText={(text) => handleFormChange('apiKey', text)}
+                                placeholder='Personal Api Key'
+                            />
                         </View>
-
-
-                        <AppTextInput
-                            secureTextEntry={true}
-                            style={styles.textInput}
-                            placeholderTextColor={withOpacity(colors.purple300, 0.5)}
-                            value={settingForm.apiKey}
-                            onChangeText={(text) => handleFormChange('apiKey', text)}
-                            placeholder='Personal Api Key'
-                        />
-                    </View>
+                    }
 
 
                     {
